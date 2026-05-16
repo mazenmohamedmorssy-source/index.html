@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة مهام المحارب 👑</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #eab308;
+            --text-color: #f8fafc;
+            --panel-border: #eab308;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: sans-serif;
+            padding: 15px;
+            text-align: center;
+            margin: 0;
+            transition: background 0.3s;
+        }
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+        }
+        .login-box {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--panel-border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            width: 85%;
+            max-width: 400px;
+        }
+        input[type="text"], input[type="number"], select {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: #fff;
+            text-align: center;
+            font-size: 16px;
+        }
+        .btn {
+            background: var(--accent-color);
+            color: #0f172a;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn:hover { opacity: 0.9; }
+        #main-screen { display: none; max-width: 600px; margin: 0 auto; }
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .settings-btn {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* شريط تتبع الأيام */
+        .day-tracker {
+            background: #1e1b4b;
+            border: 1px solid #3b82f6;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .tracker-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tracker-val {
+            color: #3b82f6;
+            font-size: 18px;
+            margin-top: 2px;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--panel-border);
+            margin-bottom: 15px;
+        }
+        .bar-container {
+            background: #475569;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .bar {
+            background: #10b981;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .rules {
+            background: #1e1b4b;
+            border-right: 4px solid #ef4444;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .task {
+            background: #334155;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+        }
+        .task.done {
+            opacity: 0.4;
+            text-decoration: line-through;
+            background: #1e293b;
+            border-left: 4px solid #10b981;
+        }
+        .badge {
+            background: #10b981;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        .badge.blue { background: #3b82f6; }
+        .badge.purple { background: #8b5cf6; }
+        
+        #settings-panel {
+            display: none;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #3b82f6;
+            margin-bottom: 15px;
+        }
+        .edit-row {
+            background: #334155;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+        .edit-row label { font-size: 12px; color: #94a3b8; display: block; margin-top: 5px; }
+        .setting-section {
+            border-bottom: 1px solid #475569;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 id="login-title" style="color:#eab308; margin-top:0;">🎮 نظام المحارب اليومي</h2>
+            <p id="login-p">أدخل اسمك لبدء المهمة اليومية:</p>
+            <input type="text" id="username-input" value="مازن">
+            <button class="btn" id="login-btn" onclick="login()">دخول المحارب OK</button>
+        </div>
+    </div>
+
+    <div id="main-screen">
+        <div class="header-area">
+            <h3 id="welcome-msg" style="color:#eab308; margin:0;"></h3>
+            <button class="settings-btn" id="gear-btn" onclick="toggleSettings()">⚙️</button>
+        </div>
+
+        <div class="day-tracker">
+            <div class="tracker-item">
+                <span id="lbl-today-date">التاريخ اليوم</span>
+                <span class="tracker-val" id="today-date-val" style="color:#eab308; font-size:14px;">--</span>
+            </div>
+            <div style="width: 1px; background: #3b82f6; height: 30px;"></div>
+            <div class="tracker-item">
+                <span id="lbl-days-count">أيام استخدام التطبيق</span>
+                <span class="tracker-val" id="days-count-val">1</span>
+            </div>
+        </div>
+
+        <div id="settings-panel">
+            <h3 id="settings-title" style="color:#3b82f6; margin-top:0;">⚙️ الإعدادات العامة</h3>
+            
+            <div class="setting-section">
+                <label id="lbl-change-name" style="font-weight:bold;">👤 تغيير اسم المحارب:</label>
+                <input type="text" id="settings-name-input">
+            </div>
+
+            <div class="setting-section">
+                <label id="lbl-change-bg" style="font-weight:bold;">🎨 تغيير لون الخلفية:</label>
+                <select id="bg-selector" onchange="changeBg(this.value)">
+                    <option value="dark">كحلي جيمر (الافتراضي)</option>
+                    <option value="matrix">أخضر ماتريكس</option>
+                    <option value="fire">أحمر ناري</option>
+                    <option value="cyber">بنفسجي سيبربانك</option>
+                    <option value="grey">رمادي غامق</option>
+                </select>
+            </div>
+
+            <div class="setting-section">
+                <label id="lbl-change-lang" style="font-weight:bold;">🌐 لغة التطبيق (Language):</label>
+                <select id="lang-selector" onchange="changeLanguage(this.value)">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="it">Italiano</option>
+                    <option value="pt">Português</option>
+                    <option value="tr">Türkçe</option>
+                    <option value="ja">日本語</option>
+                </select>
+            </div>
+
+            <div class="setting-section">
+                <h4 id="settings-tasks-title" style="margin:5px 0; color:#eab308;">📝 تعديل الأنشطة والأوقات:</h4>
+                <div id="edit-list-container"></div>
+            </div>
+
+            <button class="btn" id="save-settings-btn" style="background:#3b82f6; color:#fff; width:100%;" onclick="saveAllSettings()">حفظ وتحديث النظام</button>
+        </div>
+
+        <div class="panel">
+            <div id="lvl" style="font-size:22px; font-weight:bold; color:#eab308;">المستوى: 1</div>
+            <div id="xp-txt" style="margin-top:5px;">الـ XP الحالي: 0 / 100</div>
+            <div class="bar-container">
+                <div id="bar" class="bar"></div>
+            </div>
+        </div>
+
+        <div class="rules" id="rules-box"></div>
+
+        <div id="box"></div>
+    </div>
+
+    <script>
+        const langData = {
+            ar: { loginTitle: "🎮 نظام المحارب اليومي", loginP: "أدخل اسمك لبدء المهمة اليومية:", loginBtn: "دخول المحارب OK", welcome: "المحارب:", settingsTitle: "⚙️ الإعدادات العامة", lblName: "👤 تغيير اسم المحارب:", lblBg: "🎨 تغيير لون الخلفية:", lblLang: "🌐 لغة التطبيق:", lblEditTasks: "📝 تعديل الأنشطة والأوقات:", btnSave: "حفظ وتحديث النظام", lvl: "المستوى:", xpCur: "الـ XP الحالي:", rules: "<b style='color:#ef4444;'>⚠️ قوانين اللعبة:</b><br>1- كل 100 XP بيترفع لفل تلقائياً.<br>2- 🚫 الحمام منطقة خطر: خروج سريع وبدون موبايل!<br>3- ❄️ المية الساقعة سلاحك لكسر أي رغبة وحشة.", alertLvl: "🔥 عاش يا بطل! Level Up! وصلت لمستوى", alertSave: "✅ تم حفظ التعديلات وبقاء البيانات بنجاح!", dateLbl: "التاريخ اليوم", daysLbl: "أيام استخدام التطبيق", dir: "rtl" },
+            en: { loginTitle: "🎮 Warrior Daily System", loginP: "Enter your name to start the mission:", loginBtn: "Enter Warrior OK", welcome: "Warrior:", settingsTitle: "⚙️ General Settings", lblName: "👤 Change Warrior Name:", lblBg: "🎨 Change Background Color:", lblLang: "🌐 App Language:", lblEditTasks: "📝 Edit Activities & Times:", btnSave: "Save & Update System", lvl: "Level:", xpCur: "Current XP:", rules: "<b style='color:#ef4444;'>⚠️ Game Rules:</b><br>1- Every 100 XP increases Level automatically.<br>2- 🚫 Bathroom is a danger zone: Fast exit, no phone!<br>3- ❄️ Cold water is your weapon against bad urges.", alertLvl: "🔥 Great job! Level Up! You reached Level", alertSave: "✅ Settings saved successfully!", dateLbl: "Today's Date", daysLbl: "App Usage Days", dir: "ltr" },
+            es: { loginTitle: "🎮 Sistema Diario del Guerrero", loginP: "Introduce tu nombre para comenzar:", loginBtn: "Entrar Guerrero OK", welcome: "Guerrero:", settingsTitle: "⚙️ Configuración General", lblName: "👤 Cambiar Nombre:", lblBg: "🎨 Cambiar Color de Fondo:", lblLang: "🌐 Idioma de la Aplicación:", lblEditTasks: "📝 Editar Actividades y Horas:", btnSave: "Guardar y Actualizar", lvl: "Nivel:", xpCur: "XP Actual:", rules: "<b style='color:#ef4444;'>⚠️ Reglas del Juego:</b><br>1- Cada 100 XP sube de nivel automáticamente.<br>2- 🚫 Baño peligroso: ¡Salida rápida y sin móvil!<br>3- ❄️ El agua fría es tu arma contra los malos deseos.", alertLvl: "🔥 ¡Buen trabajo! ¡Subida de nivel! Llegaste al Nivel", alertSave: "✅ ¡Configuración guardada!", dateLbl: "Fecha de hoy", daysLbl: "Días de uso de la aplicación", dir: "ltr" },
+            fr: { loginTitle: "🎮 Système Quotidien du Guerrier", loginP: "Entrez votre nom pour commencer:", loginBtn: "Entrer Guerrier OK", welcome: "Guerrier:", settingsTitle: "⚙️ Paramètres Généraux", lblName: "👤 Changer de Nom:", lblBg: "🎨 Changer la Couleur de Fond:", lblLang: "🌐 Langue de l'application:", lblEditTasks: "📝 Modifier les Activités:", btnSave: "Enregistrer et Mettre à Jour", lvl: "Niveau:", xpCur: "XP Actuel:", rules: "<b style='color:#ef4444;'>⚠️ Règles du Jeu:</b><br>1- Chaque 100 XP augmente le niveau automatiquement.<br>2- 🚫 Toilettes dangereuses: Sortie rapide, pas de téléphone!<br>3- ❄️ L'eau froide est votre arme.", alertLvl: "🔥 Bravo! Level Up! Niveau", alertSave: "✅ Paramètres enregistrés!", dateLbl: "Date d'aujourd'hui", daysLbl: "Jours d'utilisation", dir: "ltr" },
+            de: { loginTitle: "🎮 Krieger-Tages-System", loginP: "Name eingeben, um Mission zu starten:", loginBtn: "Krieger Betreten OK", welcome: "Krieger:", settingsTitle: "⚙️ Einstellungen", lblName: "👤 Name ändern:", lblBg: "🎨 Hintergrundfarbe ändern:", lblLang: "🌐 App-Sprache:", lblEditTasks: "📝 Aktivitäten bearbeiten:", btnSave: "Speichern & Aktualisieren", lvl: "Stufe:", xpCur: "Aktuelle XP:", rules: "<b style='color:#ef4444;'>⚠️ Spielregeln:</b><br>1- Alle 100 XP automatisches Level-Up.<br>2- 🚫 Badezimmer ist Gefahrenzone: Schnell raus, kein Handy!<br>3- ❄️ Kaltes Wasser bricht schlechte Gewohnheiten.", alertLvl: "🔥 Saubere Arbeit! Level Up! Stufe", alertSave: "✅ Einstellungen gespeichert!", dateLbl: "Heutiges Datum", daysLbl: "App-Nutzungstage", dir: "ltr" },
+            it: { loginTitle: "🎮 Sistema Giornaliero del Guerriero", loginP: "Inserisci il tuo nome per iniziare:", loginBtn: "Entra Guerriero OK", welcome: "Guerriero:", settingsTitle: "⚙️ Impostazioni", lblName: "👤 Cambia Nome:", lblBg: "🎨 Cambia Colore di Sfondo:", lblLang: "🌐 Lingua dell'App:", lblEditTasks: "📝 Modifica Attività:", btnSave: "Salva e Aggiorna", lvl: "Livello:", xpCur: "XP Attuale:", rules: "<b style='color:#ef4444;'>⚠️ Regole del Gioco:</b><br>1- Ogni 100 XP sali di livello automaticamente.<br>2- 🚫 Bagno zona di pericolo: Uscita rapida, no telefono!<br>3- ❄️ L'acqua fredda è la tua arma.", alertLvl: "🔥 Ottimo lavoro! Level Up! Livello", alertSave: "✅ Impostazioni salvate!", dateLbl: "Data di oggi", daysLbl: "Giorni di utilizzo", dir: "ltr" },
+            pt: { loginTitle: "🎮 Sistema Diário do Guerreiro", loginP: "Insira seu nome para começar:", loginBtn: "Entrar Guerreiro OK", welcome: "Guerreiro:", settingsTitle: "⚙️ Configurações Gerais", lblName: "👤 Alterar Nome:", lblBg: "🎨 Alterar Cor de Fondo:", lblLang: "🌐 Idioma do Aplicativo:", lblEditTasks: "📝 Editar Atividades:", btnSave: "Salvar e Atualizar", lvl: "Nível:", xpCur: "XP Atual:", rules: "<b style='color:#ef4444;'>⚠️ Regras do Jogo:</b><br>1- A cada 100 XP sobe de nível automaticamente.<br>2- 🚫 Banheiro é zona de perigo: Saída rápida, sem celular!<br>3- ❄️ Água fria é sua arma.", alertLvl: "🔥 Bom trabalho! Level Up! Nível", alertSave: "✅ Configurações salvas!", dateLbl: "Data de hoje", daysLbl: "Dias de uso do app", dir: "ltr" },
+            tr: { loginTitle: "🎮 Savaşçı Günlük Sistemi", loginP: "Görevi başlatmak için adınızı girin:", loginBtn: "Savaşçı Girişi OK", welcome: "Savaşçı:", settingsTitle: "⚙️ Genel Ayarlar", lblName: "👤 Adı Değiştir:", lblBg: "🎨 Arka Plan Rengini Değiştir:", lblLang: "🌐 Uygulama Dili:", lblEditTasks: "📝 Aktiviteleri Düzenle:", btnSave: "Kaydet ve Güncelle", lvl: "Seviye:", xpCur: "Mevcut XP:", rules: "<b style='color:#ef4444;'>⚠️ Oyun Kuralları:</b><br>1- Her 100 XP'de otomatik Seviye Atlanır.<br>2- 🚫 Tuvalet tehlikeli bölge: Hızlı çıkış, telefon yok!<br>3- ❄️ Soğuk su kötü arzulara karşı silahınızdır.", alertLvl: "🔥 Tebrikler! Seviye Atladın! Seviye", alertSave: "✅ Ayarlar kaydedildi!", dateLbl: "Bugünün Tarihi", daysLbl: "Uygulama Kullanım Günleri", dir: "ltr" },
+            ja: { loginTitle: "🎮 戦士の日課システム", loginP: "ミッションを開始するには名前を入力してください:", loginBtn: "戦士入場 OK", welcome: "戦士:", settingsTitle: "⚙️ 全般設定", lblName: "👤 名前変更:", lblBg: "🎨 背景色変更:", lblLang: "🌐 アプリの言語:", lblEditTasks: "📝 タスクと時間の編集:", btnSave: "保存して更新", lvl: "レベル:", xpCur: "現在のXP:", rules: "<b style='color:#ef4444;'>⚠️ ゲームのルール:</b><br>1- 100 XPごとに自動的にレベルアップ。<br>2- 🚫 トイレは危険地帯：スマホ禁止、即退出！<br>3- ❄️ 冷たい水は悪い衝動を壊す武器。", alertLvl: "🔥 よくやった！レベルアップ！レベル", alertSave: "✅ 設定が保存されました！", dateLbl: "今日の機能", daysLbl: "アプリ利用日数", dir: "ltr" }
+        };
+
+        // تحميل البيانات المحفوظة
+        let currentLang = localStorage.getItem('warrior_lang') || 'ar';
+        let xp = parseInt(localStorage.getItem('warrior_xp')) || 0;
+        let lvl = parseInt(localStorage.getItem('warrior_lvl')) || 1;
+        let username = localStorage.getItem('warrior_name') || '';
+        let currentBg = localStorage.getItem('warrior_bg') || 'dark';
+        
+        // تتبع الأيام والتواريخ
+        let totalDays = parseInt(localStorage.getItem('warrior_total_days')) || 1;
+        let lastVisitDate = localStorage.getItem('warrior_last_date') || '';
+
+        let defaultList = [
+            { id: 0, n: "الاستيقاظ + الفطار 🌅", t: "08:00 AM", x: 10, c: "badge", done: false },
+            { id: 1, n: "دش السرعة (5 دقايق) 🚿", t: "08:30 AM", x: 20, c: "badge", done: false },
+            { id: 2, n: "حل امتحان محافظات 📚", t: "09:00 AM", x: 100, c: "badge", done: false },
+            { id: 3, n: "استراحة (بدون تيك توك) 🍎", t: "11:00 AM", x: 5, c: "badge", done: false },
+            { id: 4, n: "مذاكرة أصعب درس ⚔️", t: "11:30 AM", x: 150, c: "badge", done: false },
+            { id: 5, n: "صلاة الظهر (مسجد علما) 🕌", t: "01:30 PM", x: 30, c: "badge", done: false },
+            { id: 6, n: "غداء + راحة لركبتك 🍗", t: "02:30 PM", x: 0, c: "badge blue", b: "STAMINA", done: false },
+            { id: 7, n: "مراجعة (نحو/جرامر) 📝", t: "04:00 PM", x: 50, c: "badge", done: false },
+            { id: 8, n: "وقت حر (خارج البيت) 🌳", t: "06:00 PM", x: 20, c: "badge", done: false },
+            { id: 9, n: "تقرير اليوم والـ Level 📊", t: "09:00 PM", x: 10, c: "badge", done: false },
+            { id: 10, n: "إغلاق النظام والنوم 💤", t: "10:30 PM", x: 0, c: "badge purple", b: "RECOVERY", done: false }
+        ];
+
+        let list = JSON.parse(localStorage.getItem('warrior_tasks')) || defaultList;
+
+        // حساب التاريخ الحالي
+        let today = new Date();
+        let dateString = today.toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // التحقق من الأيام وزيادتها لو يوم جديد دخلنا فيه
+        let todayKey = today.toDateString(); 
+        if (lastVisitDate !== '' && lastVisitDate !== todayKey) {
+            totalDays += 1;
+            localStorage.setItem('warrior_total_days', totalDays);
+            // تصفير المهام تلقائيًا مع بداية اليوم الجديد
+            list.forEach(item => item.done = false);
+        }
+        localStorage.setItem('warrior_last_date', todayKey);
+
+        applyBg(currentBg);
+        document.getElementById('bg-selector').value = currentBg;
+        document.getElementById('lang-selector').value = currentLang;
+
+        if (username !== '') { showMainScreen(); }
+
+        function login() {
+            const nameInput = document.getElementById('username-input').value.trim();
+            if(nameInput === "") { alert("من فضلك اكتب اسمك!"); return; }
+            username = nameInput;
+            localStorage.setItem('warrior_name', username);
+            showMainScreen();
+        }
+
+        function showMainScreen() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'block';
+            document.getElementById('settings-name-input').value = username;
+            updateLanguageUI();
+            renderTasks();
+            renderSettingsEditor();
+            updateUI();
+        }
+
+        // عرض وإلغاء وتفعيل المهام
+        function renderTasks() {
+            const box = document.getElementById('box');
+            box.innerHTML = '';
+            list.forEach(item => {
+                const div = document.createElement('div');
+                div.className = item.done ? 'task done' : 'task';
+                let txt = item.b ? item.b : `+${item.x} XP`;
+                
+                div.innerHTML = `
+                    <div style="text-align: ${langData[currentLang].dir === 'rtl' ? 'right' : 'left'};">
+                        <b>${item.n}</b><br>
+                        <small style="color:#94a3b8;">${item.t}</small>
+                    </div>
+                    <span class="${item.c}">${txt}</span>
+                `;
+                
+                // الضغط لتفعيل أو إلغاء المهمة
+                div.onclick = function() {
+                    if (!item.done) {
+                        // تفعيل المهمة وإضافة الـ XP
+                        item.done = true;
+                        div.className = 'task done';
+                        if(item.x > 0) {
+                            xp += item.x;
+                            while(xp >= 100) {
+                                lvl++;
+                                xp -= 100;
+                                alert(`${langData[currentLang].alertLvl} ${lvl} 👑`);
+                            }
+                        }
+                    } else {
+                        // إلغاء المهمة وخصم الـ XP
+                        item.done = false;
+                        div.className = 'task';
+                        if(item.x > 0) {
+                            xp -= item.x;
+                            while(xp < 0) {
+                                if (lvl > 1) {
+                                    lvl--;
+                                    xp += 100;
+                                } else {
+                                    xp = 0;
+                                }
+                            }
+                        }
+                    }
+                    saveData();
+                    updateUI();
+                };
+                box.appendChild(div);
+            });
+        }
+
+        function renderSettingsEditor() {
+            const container = document.getElementById('edit-list-container');
+            container.innerHTML = '';
+            list.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'edit-row';
+                row.innerHTML = `
+                    <input type="text" id="edit-n-${item.id}" value="${item.n}" style="width:90%; padding:5px; font-size:14px; margin:3px 0;">
+                    <div style="display:flex; gap:10px; width:95%; margin:0 auto;">
+                        <input type="text" id="edit-t-${item.id}" value="${item.t}" style="flex:1; padding:5px; font-size:14px;">
+                        <input type="number" id="edit-x-${item.id}" value="${item.x}" style="flex:1; padding:5px; font-size:14px;">
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settings-panel');
+            panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function changeBg(color) {
+            currentBg = color;
+            applyBg(color);
+            localStorage.setItem('warrior_bg', color);
+        }
+
+        function applyBg(color) {
+            if(color === 'dark') { document.documentElement.style.setProperty('--bg-color', '#0f172a'); document.documentElement.style.setProperty('--card-bg', '#1e293b'); }
+            else if(color === 'matrix') { document.documentElement.style.setProperty('--bg-color', '#051405'); document.documentElement.style.setProperty('--card-bg', '#0d260d'); }
+            else if(color === 'fire') { document.documentElement.style.setProperty('--bg-color', '#1a0505'); document.documentElement.style.setProperty('--card-bg', '#2d1212'); }
+            else if(color === 'cyber') { document.documentElement.style.setProperty('--bg-color', '#12041d'); document.documentElement.style.setProperty('--card-bg', '#240c35'); }
+            else if(color === 'grey') { document.documentElement.style.setProperty('--bg-color', '#18181b'); document.documentElement.style.setProperty('--card-bg', '#27272a'); }
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('warrior_lang', lang);
+            dateString = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            updateLanguageUI();
+            renderTasks();
+        }
+
+        function updateLanguageUI() {
+            const data = langData[currentLang];
+            document.documentElement.dir = data.dir;
+            document.documentElement.lang = currentLang;
+
+            document.getElementById('login-title').innerText = data.loginTitle;
+            document.getElementById('login-p').innerText = data.loginP;
+            document.getElementById('login-btn').innerText = data.loginBtn;
+            document.getElementById('welcome-msg').innerText = `${data.welcome} ${username} 👑`;
+            document.getElementById('settings-title').innerText = data.settingsTitle;
+            document.getElementById('lbl-change-name').innerText = data.lblName;
+            document.getElementById('lbl-change-bg').innerText = data.lblBg;
+            document.getElementById('lbl-change-lang').innerText = data.lblLang;
+            document.getElementById('settings-tasks-title').innerText = data.lblEditTasks;
+            document.getElementById('save-settings-btn').innerText = data.btnSave;
+            document.getElementById('rules-box').innerHTML = data.rules;
+            
+            document.getElementById('lbl-today-date').innerText = data.dateLbl;
+            document.getElementById('lbl-days-count').innerText = data.daysLbl;
+            
+            updateUI();
+        }
+
+        function saveAllSettings() {
+            const newName = document.getElementById('settings-name-input').value.trim();
+            if(newName !== "") {
+                username = newName;
+                localStorage.setItem('warrior_name', username);
+            }
+
+            list.forEach(item => {
+                item.n = document.getElementById(`edit-n-${item.id}`).value;
+                item.t = document.getElementById(`edit-t-${item.id}`).value;
+                item.x = parseInt(document.getElementById(`edit-x-${item.id}`).value);
+                
+                if(item.x === 0 && !item.b) { item.b = "STAMINA"; item.c = "badge blue"; }
+                else if (item.x > 0 && item.b) { item.b = null; item.c = "badge"; }
+            });
+
+            saveData();
+            updateLanguageUI();
+            renderTasks();
+            toggleSettings();
+            alert(langData[currentLang].alertSave);
+        }
+
+        function saveData() {
+            localStorage.setItem('warrior_xp', xp);
+            localStorage.setItem('warrior_lvl', lvl);
+            localStorage.setItem('warrior_tasks', JSON.stringify(list));
+        }
+
+        function updateUI() {
+            const data = langData[currentLang];
+            document.getElementById('lvl').innerText = `${data.lvl} ${lvl}`;
+            document.getElementById('xp-txt').innerText = `${data.xpCur} ${xp} / 100`;
+            document.getElementById('bar').style.width = xp + '%';
+            document.getElementById('today-date-val').innerText = dateString;
+            document.getElementById('days-count-val').innerText = totalDays;
+        }
+    </script>
+</body>
+</html>
